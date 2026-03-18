@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: controle-de-processos
+    // Document ID: auto-generated
+    // Fields:
+    //   - numeroDemanda: string (required)
+    //   - numeroSEI: string (required)
+    //   - postura: string (required, enum)
+    //   - sql: string (required)
+    //   - dataVistoria: string (required, date format)
+    //   - endereco: string (required)
+    //   - status: string (required, enum)
+    //   - observacoes: string (optional)
+    //   - dataCriacao: number (required)
+    //   - dataAtualizacao: number (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+          (request.auth.token.email == "mionmic@gmail.com" && request.auth.token.email_verified == true)
+        );
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function isValidProcesso(data) {
+      let requiredFields = [
+        'numeroDemanda', 'numeroSEI', 'postura', 'sql', 
+        'dataVistoria', 'endereco', 'status', 
+        'dataCriacao', 'dataAtualizacao'
+      ];
+      let allowedFields = [
+        'numeroDemanda', 'numeroSEI', 'postura', 'sql', 
+        'dataVistoria', 'endereco', 'status', 'observacoes',
+        'dataCriacao', 'dataAtualizacao'
+      ];
+      
+      return hasRequiredFields(data, requiredFields) &&
+             hasOnlyAllowedFields(data, allowedFields) &&
+             data.numeroDemanda is string &&
+             data.numeroSEI is string &&
+             data.postura is string &&
+             data.sql is string &&
+             data.dataVistoria is string &&
+             data.endereco is string &&
+             data.status is string &&
+             data.dataCriacao is number &&
+             data.dataAtualizacao is number;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /controle-de-processos/{processoId} {
+      // For now, allowing read to authenticated users. 
+      // In a real app, we might want to restrict this further.
+      allow read: if isAuthenticated();
+      
+      allow create: if isAuthenticated() && isValidProcesso(request.resource.data);
+      
+      allow update: if isAuthenticated() && isValidProcesso(request.resource.data);
+      
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}

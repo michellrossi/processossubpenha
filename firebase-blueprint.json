@@ -1,0 +1,94 @@
+{
+  "entities": {
+    "Processo": {
+      "title": "Processo Administrativo",
+      "description": "Representa um processo administrativo de controle de posturas.",
+      "type": "object",
+      "properties": {
+        "numeroDemanda": {
+          "type": "string",
+          "description": "Número da demanda administrativa"
+        },
+        "numeroSEI": {
+          "type": "string",
+          "description": "Número do processo SEI formatado"
+        },
+        "postura": {
+          "type": "string",
+          "enum": [
+            "ATIVIDADE",
+            "OBRAS",
+            "MPL",
+            "POP",
+            "Falta de AFLR",
+            "Acessibilidade",
+            "Limpeza",
+            "SABESP",
+            "Área Pública",
+            "Invasão",
+            "Ambulante",
+            "Equipamento",
+            "Recurso Multa",
+            "COMGÁS",
+            "Publicidade",
+            "Comando Noturno",
+            "Manejo Arbóreo"
+          ]
+        },
+        "sql": {
+          "type": "string",
+          "description": "Setor, Quadra e Lote formatado"
+        },
+        "dataVistoria": {
+          "type": "string",
+          "format": "date",
+          "description": "Data da vistoria realizada"
+        },
+        "endereco": {
+          "type": "string",
+          "description": "Endereço do local"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Ação Necessária",
+            "Demanda Concluída",
+            "Auto Emitido",
+            "A.R. entregue",
+            "A.R. devolvido",
+            "Demanda Agrupada"
+          ]
+        },
+        "observacoes": {
+          "type": "string",
+          "description": "Observações adicionais"
+        },
+        "dataCriacao": {
+          "type": "number",
+          "description": "Timestamp de criação"
+        },
+        "dataAtualizacao": {
+          "type": "number",
+          "description": "Timestamp de última atualização"
+        }
+      },
+      "required": [
+        "numeroDemanda",
+        "numeroSEI",
+        "postura",
+        "sql",
+        "dataVistoria",
+        "endereco",
+        "status",
+        "dataCriacao",
+        "dataAtualizacao"
+      ]
+    }
+  },
+  "firestore": {
+    "/controle-de-processos/{processoId}": {
+      "schema": "Processo",
+      "description": "Coleção de processos administrativos"
+    }
+  }
+}
