@@ -1,15 +1,45 @@
-import { Plus, ClipboardList, LogOut } from "lucide-react";
+import React, { useRef } from "react";
+import { Plus, ClipboardList, LogOut, Download, Upload } from "lucide-react";
 import { auth } from "../firebase";
 import { signOut } from "firebase/auth";
+import { exportToCSV, parseCSV } from "../services/CSVService";
+import { Processo } from "../types";
 
 interface HeaderProps {
   onNewProcesso: () => void;
   user: any;
+  processos: Processo[];
+  onImport: (data: any[]) => void;
 }
 
-export const Header = ({ onNewProcesso, user }: HeaderProps) => {
+export const Header = ({ onNewProcesso, user, processos, onImport }: HeaderProps) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const handleLogout = () => {
     signOut(auth);
+  };
+
+  const handleExport = () => {
+    exportToCSV(processos);
+  };
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      try {
+        const data = await parseCSV(file);
+        onImport(data);
+        // Reset input
+        event.target.value = "";
+      } catch (err) {
+        console.error("Erro ao importar CSV:", err);
+        alert("Erro ao processar o arquivo CSV.");
+      }
+    }
   };
 
   return (
@@ -42,9 +72,36 @@ export const Header = ({ onNewProcesso, user }: HeaderProps) => {
             </button>
           </div>
         )}
+        
+        <div className="flex items-center gap-2">
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            onChange={handleFileChange} 
+            accept=".csv" 
+            className="hidden" 
+          />
+          <button
+            onClick={handleImportClick}
+            className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 transition-colors bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+            title="Importar CSV"
+          >
+            <Upload className="w-4 h-4" />
+            Importar
+          </button>
+          <button
+            onClick={handleExport}
+            className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 transition-colors bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+            title="Exportar CSV"
+          >
+            <Download className="w-4 h-4" />
+            Exportar
+          </button>
+        </div>
+
         <button
           onClick={onNewProcesso}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white transition-colors bg-blue-600 rounded-lg hover:bg-blue-700"
+          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white transition-colors bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm"
         >
           <Plus className="w-4 h-4" />
           Novo Processo

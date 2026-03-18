@@ -7,7 +7,8 @@ import {
   deleteDoc, 
   doc, 
   query, 
-  orderBy 
+  orderBy,
+  writeBatch
 } from "firebase/firestore";
 import { db, auth } from "../firebase";
 import { Processo } from "../types";
@@ -105,6 +106,32 @@ export const useProcessos = () => {
     }
   };
 
+  const bulkAddProcessos = async (processos: Omit<Processo, "id" | "dataCriacao" | "dataAtualizacao">[]) => {
+    const path = "controle-de-processos";
+    try {
+      const now = Date.now();
+      const CHUNK_SIZE = 500;
+      
+      for (let i = 0; i < processos.length; i += CHUNK_SIZE) {
+        const chunk = processos.slice(i, i + CHUNK_SIZE);
+        const batch = writeBatch(db);
+        
+        chunk.forEach((p) => {
+          const docRef = doc(collection(db, path));
+          batch.set(docRef, {
+            ...p,
+            dataCriacao: now,
+            dataAtualizacao: now
+          });
+        });
+        
+        await batch.commit();
+      }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, path);
+    }
+  };
+
   const editProcesso = async (id: string, processo: Partial<Processo>) => {
     const path = `controle-de-processos/${id}`;
     try {
@@ -128,5 +155,5 @@ export const useProcessos = () => {
     }
   };
 
-  return { processos, loading, error, addProcesso, editProcesso, removeProcesso };
+  return { processos, loading, error, addProcesso, bulkAddProcessos, editProcesso, removeProcesso };
 };

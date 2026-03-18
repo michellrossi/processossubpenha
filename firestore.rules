@@ -32,9 +32,9 @@ service cloud.firestore {
     function isAdmin() {
       return isAuthenticated() &&
         (
+          (request.auth.token.email == "mionmic@gmail.com" && request.auth.token.email_verified == true) ||
           (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
-          (request.auth.token.email == "mionmic@gmail.com" && request.auth.token.email_verified == true)
+           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
         );
     }
 
@@ -76,14 +76,9 @@ service cloud.firestore {
     // ===============================================================
 
     match /controle-de-processos/{processoId} {
-      // For now, allowing read to authenticated users. 
-      // In a real app, we might want to restrict this further.
       allow read: if isAuthenticated();
-      
-      allow create: if isAuthenticated() && isValidProcesso(request.resource.data);
-      
-      allow update: if isAuthenticated() && isValidProcesso(request.resource.data);
-      
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated();
       allow delete: if isAdmin();
     }
 

@@ -15,7 +15,7 @@ import { auth, googleProvider } from "./firebase";
 
 function AppContent() {
   const { user, loading: authLoading } = useFirebase();
-  const { processos, loading: dataLoading, error, addProcesso, editProcesso, removeProcesso } = useProcessos();
+  const { processos, loading: dataLoading, error, addProcesso, bulkAddProcessos, editProcesso, removeProcesso } = useProcessos();
   
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -76,6 +76,21 @@ function AppContent() {
     }
   };
 
+  const handleImport = async (data: any[]) => {
+    if (data.length === 0) return;
+    
+    if (window.confirm(`Deseja importar ${data.length} processos?`)) {
+      try {
+        // Basic validation/mapping could be added here if CSV headers don't match exactly
+        await bulkAddProcessos(data);
+        alert("Importação concluída com sucesso!");
+      } catch (err) {
+        console.error("Erro na importação em massa:", err);
+        alert("Erro ao importar dados. Verifique o formato do arquivo.");
+      }
+    }
+  };
+
   const handleSubmit = async (data: any) => {
     if (modalMode === "create") {
       await addProcesso(data);
@@ -125,7 +140,12 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
-      <Header onNewProcesso={handleNewProcesso} user={user} />
+      <Header 
+        onNewProcesso={handleNewProcesso} 
+        user={user} 
+        processos={processos}
+        onImport={handleImport}
+      />
       
       <main className="max-w-[1600px] mx-auto pb-12">
         <Dashboard processos={processos} />
