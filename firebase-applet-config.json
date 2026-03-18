@@ -1,8 +1,10 @@
 {
-  "apiKey": "AIzaSyALm6bbE9zBlxrP76mYimuZuJsY2hycdD0",
-  "authDomain": "controle-de-processos-e21e5.firebaseapp.com",
-  "projectId": "controle-de-processos-e21e5",
-  "storageBucket": "controle-de-processos-e21e5.firebasestorage.app",
-  "messagingSenderId": "236356647253",
-  "appId": "1:236356647253:web:a8b46bdf70499be2d7d7dc"
+  "projectId": "gen-lang-client-0535793359",
+  "appId": "1:317491169056:web:88307a62332b784a243945",
+  "apiKey": "AIzaSyAIYrZUJap5BSU75rLgmAC9l5cPLE4d_DE",
+  "authDomain": "gen-lang-client-0535793359.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-e8e2c314-7ce6-467a-8746-30108a4cf931",
+  "storageBucket": "gen-lang-client-0535793359.firebasestorage.app",
+  "messagingSenderId": "317491169056",
+  "measurementId": ""
 }

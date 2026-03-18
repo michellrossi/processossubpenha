@@ -92,21 +92,29 @@ export const useProcessos = () => {
     return () => unsubscribe();
   }, [auth.currentUser]);
 
-  const addProcesso = async (processo: Omit<Processo, "id" | "dataCriacao" | "dataAtualizacao">) => {
+  const addProcesso = async (processo: any) => {
     const path = "controle-de-processos";
     try {
       const now = Date.now();
-      await addDoc(collection(db, path), {
-        ...processo,
+      const cleaned = {
+        numeroDemanda: String(processo.numeroDemanda || ""),
+        numeroSEI: String(processo.numeroSEI || ""),
+        postura: String(processo.postura || ""),
+        sql: String(processo.sql || ""),
+        dataVistoria: String(processo.dataVistoria || ""),
+        endereco: String(processo.endereco || ""),
+        status: String(processo.status || ""),
+        observacoes: String(processo.observacoes || ""),
         dataCriacao: now,
         dataAtualizacao: now
-      });
+      };
+      await addDoc(collection(db, path), cleaned);
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, path);
     }
   };
 
-  const bulkAddProcessos = async (processos: Omit<Processo, "id" | "dataCriacao" | "dataAtualizacao">[]) => {
+  const bulkAddProcessos = async (processos: any[]) => {
     const path = "controle-de-processos";
     try {
       const now = Date.now();
@@ -118,11 +126,20 @@ export const useProcessos = () => {
         
         chunk.forEach((p) => {
           const docRef = doc(collection(db, path));
-          batch.set(docRef, {
-            ...p,
+          // Clean data to match schema
+          const cleaned = {
+            numeroDemanda: String(p.numeroDemanda || ""),
+            numeroSEI: String(p.numeroSEI || ""),
+            postura: String(p.postura || ""),
+            sql: String(p.sql || ""),
+            dataVistoria: String(p.dataVistoria || ""),
+            endereco: String(p.endereco || ""),
+            status: String(p.status || ""),
+            observacoes: String(p.observacoes || ""),
             dataCriacao: now,
             dataAtualizacao: now
-          });
+          };
+          batch.set(docRef, cleaned);
         });
         
         await batch.commit();

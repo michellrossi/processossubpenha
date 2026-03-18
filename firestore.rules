@@ -49,7 +49,7 @@ service cloud.firestore {
     function isValidProcesso(data) {
       let requiredFields = [
         'numeroDemanda', 'numeroSEI', 'postura', 'sql', 
-        'dataVistoria', 'endereco', 'status', 
+        'dataVistoria', 'endereco', 'status', 'observacoes',
         'dataCriacao', 'dataAtualizacao'
       ];
       let allowedFields = [
@@ -67,6 +67,7 @@ service cloud.firestore {
              data.dataVistoria is string &&
              data.endereco is string &&
              data.status is string &&
+             data.observacoes is string &&
              data.dataCriacao is number &&
              data.dataAtualizacao is number;
     }
@@ -77,8 +78,8 @@ service cloud.firestore {
 
     match /controle-de-processos/{processoId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated();
-      allow update: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidProcesso(request.resource.data);
+      allow update: if isAuthenticated() && isValidProcesso(request.resource.data);
       allow delete: if isAdmin();
     }
 
